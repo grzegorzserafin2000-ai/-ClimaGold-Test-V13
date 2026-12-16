@@ -86,7 +86,18 @@ function cgShift(){
    const active=a<=minutes&&minutes<b;
    return '<span class="cg-break'+(active?' live':'')+'">'+cup+'<span>Przerwa '+(i+1)+'</span><strong>'+label(a)+'–'+label(b)+'</strong><span>'+(b-a)+' min</span></span>';
  }).join('');
- const ticks=Array.from({length:6},(_,i)=>'<span>'+label(Math.round(start+duration*i/5))+'</span>').join('');
+ const inset=parseFloat(getComputedStyle(clock).getPropertyValue('--time-inset'))||22;
+ const trackWidth=Math.max(1,clock.clientWidth-2*inset);
+ const gap=matchMedia('(max-width:550px)').matches?46:58;
+ const hourWidth=60*trackWidth/duration;
+ const step=[1,2,3,4,6,12,24].find(h=>h*hourWidth>=gap)||24;
+ const points=[start];
+ for(let t=(Math.floor(start/(60*step))+1)*60*step;t<end;t+=step*60){
+   const x=(t-start)*trackWidth/duration;
+   if(Math.min(x,trackWidth-x)>=gap)points.push(t);
+ }
+ points.push(end);
+ const ticks=points.map(t=>'<span style="left:'+100*(t-start)/duration+'%">'+label(t)+'</span>').join('');
  clock.innerHTML='<div class="cg-caption"><b>Przebieg zmiany</b><span>'+txt+'</span></div><div class="cg-track" style="--pct:'+percent+'%">'+marks+'<u></u></div><div class="cg-hours">'+ticks+'</div>'+(descriptions?'<div class="cg-breaks">'+descriptions+'</div>':'');
 
 }
@@ -105,6 +116,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  q('.entry-actions').append(q('.entry-search-row'));
  q('#search').placeholder='Szukaj numeru, pracownika lub typu';
  cgShift();
+ let lastClockWidth;
+ new ResizeObserver(([entry])=>{
+   const width=entry.contentRect.width;
+   if(width>0&&width!==lastClockWidth){lastClockWidth=width;cgShift()}
+ }).observe(q('#cgClock'));
  new MutationObserver(cgShift).observe(q('#todaySystemSelect'),{childList:true});
  setInterval(()=>{if(!document.hidden)cgShift()},15000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)cgShift()});
