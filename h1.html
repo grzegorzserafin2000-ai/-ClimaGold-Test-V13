@@ -1659,16 +1659,17 @@ body{background:#f3f5f7}
 .acEditor footer{justify-content:flex-end;margin-top:20px}
 .acEditor [role=alert]{color:var(--cg-on)}
 </style>
-<div id="acHead"><div><h2>Konta użytkowników</h2><p>W V13 nazwy wyświetlane są zapisane tylko w tej przeglądarce dla wybranego działu.</p></div><button class="btn" type="button" id="acAdd">＋ Dodaj konto</button></div>
+<div id="acHead"><div><h2>Konta użytkowników</h2><p>Nazwy właścicieli są zapisywane tylko w tej przeglądarce dla wybranego działu.</p></div><button class="btn" type="button" id="acAdd">＋ Dodaj konto</button></div>
 <div id="ul"></div>
 <dialog class="acEditor" id="acEditor" aria-labelledby="acTitle">
 <form id="acForm"><h2 id="acTitle"></h2><p id="acLogin"></p>
-<label>Nazwa wyświetlana<input name="alias" maxlength="64" autocomplete="off" placeholder="np. Grzegorz Serafin"></label>
+<label>Nazwa właściciela<input name="alias" maxlength="64" autocomplete="off"></label>
 <p>Puste pole oznacza, że zamiast nazwy pojawi się login.</p>
 <details id="acAccess"><summary>Dane logowania i uprawnienia</summary>
 <p>Login, hasło i rola obowiązują również na stronie głównej.</p>
 <label>Login<input name="login" autocomplete="off" required></label>
-<label><span id="acPassword"></span><input name="secret" type="password" autocomplete="new-password"></label>
+<label><span id="acPassword"></span><input name="secret" type="password" autocomplete="new-password" aria-describedby="acPassHint"></label>
+<p id="acPassHint"></p>
 <label>Rola<select name="role"><option value="supervisor">Przełożony</option><option value="viewer">Tylko podgląd</option><option value="admin">Administrator</option></select></label>
 </details><p role="alert"></p>
 <footer><button type="button" class="btn secondary" id="acCancel">Anuluj</button><button type="submit" class="btn" id="acSave">Zapisz</button></footer>
@@ -3659,6 +3660,7 @@ function acOpen(u){
  $('acPassword').textContent=u?'Nowe hasło (opcjonalnie)':'Hasło';
  fields.alias.value=u?acAlias(u):'';
  fields.login.value=u?u.username:'';
+ $('acPassHint').textContent=u?'Zostaw puste, aby zachować obecne hasło. Po zapisaniu i potwierdzeniu nowe hasło zastąpi stare także na stronie głównej.':'To hasło będzie służyć do logowania na obu stronach.';
  fields.secret.required=!u;
  fields.role.value=u?u.role:'supervisor';
  access.open=!u;
@@ -3670,7 +3672,7 @@ function acOpen(u){
    const alias=fields.alias.value.trim(),username=fields.login.value.trim(),role=fields.role.value;
    const shared=!u||(!access.hidden&&access.open&&(username!==u.username||role!==u.role||fields.secret.value));
    if(shared&&!username){err.textContent='Podaj login.';return}
-   if(shared&&!confirm(u?'Zmienić dane logowania lub rolę również na stronie głównej?':'Utworzyć konto również na stronie głównej?'))return;
+   if(shared&&!confirm(u?(fields.secret.value?'Zastąpić obecne hasło i zapisać zmiany konta także na stronie głównej?':'Zmienić login lub rolę również na stronie głównej?'):'Utworzyć konto również na stronie głównej?'))return;
    save.disabled=true;
    let committed=false;
    try{
