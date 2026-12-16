@@ -237,3 +237,12 @@ html[data-theme=dark] .cg-track i{background:#090909}
  #app .side .nav button:not(.active):hover{background:#ff82151a!important;box-shadow:0 0 10px #ff780b1a}
  #app .side .nav button:not(.active):hover .navsvg{color:#ff913d}
 }
+
+@media(min-width:801px){
+ html[data-theme=dark] #app .side{
+  background:radial-gradient(ellipse 165px 76px at 50% 32px,#ff8a1710,transparent),#202020!important;
+  border-right:none!important;
+  box-shadow:6px 0 18px #0003;
+ }
+ html[data-theme=dark] #app .side .hall{background:#303030!important}
+}
