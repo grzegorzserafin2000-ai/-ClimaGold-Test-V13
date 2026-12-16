@@ -1659,14 +1659,14 @@ body{background:#f3f5f7}
 .acEditor footer{justify-content:flex-end;margin-top:20px}
 .acEditor [role=alert]{color:var(--cg-on)}
 </style>
-<div id="acHead"><div><h2>Konta użytkowników</h2><p>Nazwy właścicieli są zapisywane tylko w tej przeglądarce dla wybranego działu.</p></div><button class="btn" type="button" id="acAdd">＋ Dodaj konto</button></div>
+<div id="acHead"><div><h2>Konta użytkowników</h2></div><button class="btn" type="button" id="acAdd">＋ Dodaj konto</button></div>
 <div id="ul"></div>
 <dialog class="acEditor" id="acEditor" aria-labelledby="acTitle">
 <form id="acForm"><h2 id="acTitle"></h2><p id="acLogin"></p>
 <label>Nazwa właściciela<input name="alias" maxlength="64" autocomplete="off"></label>
 <p>Puste pole oznacza, że zamiast nazwy pojawi się login.</p>
 <details id="acAccess"><summary>Dane logowania i uprawnienia</summary>
-<p>Login, hasło i rola obowiązują również na stronie głównej.</p>
+
 <label>Login<input name="login" autocomplete="off" required></label>
 <label><span id="acPassword"></span><input name="secret" type="password" autocomplete="new-password" aria-describedby="acPassHint"></label>
 <p id="acPassHint"></p>
@@ -2051,7 +2051,7 @@ function syncSettingsMenu(){
 async function api(path,opt){opt=opt||{};var h={'Content-Type':'application/json','X-ClimaGold-Hall':HALL},t=sessionStorage.getItem(TOKEN_KEY);if(t)h['X-CG-Session']=t;var r;try{r=await fetch('https://skcurwlwfoaehmsmzkhq.supabase.co/functions/v1/climagold'+'?api='+encodeURIComponent(path),{method:opt.method||'GET',headers:h,body:opt.body||undefined,cache:'no-store'})}catch(e){$('onlineState').textContent='OFFLINE';throw Error('Brak połączenia z bazą online')}var x={};try{x=await r.json()}catch(e){}if(!r.ok){if(r.status===401&&path!='/api/login')sessionStorage.removeItem(TOKEN_KEY);var err=Error(x.error||('Błąd '+r.status));err.code=x.code;err.conflicts=x.conflicts;throw err}if(path==='/api/login'&&x.token)sessionStorage.setItem(TOKEN_KEY,x.token);$('onlineState').textContent='ONLINE';$('onlineTime').textContent='ostatnia synchronizacja: '+new Date().toLocaleTimeString('pl-PL',{hour12:false});return x}
 api=createClimaGoldSync(api,function(){return HALL+':'+(sessionStorage.getItem(TOKEN_KEY)||'')});
 async function doLogin(){try{$('le').textContent='';await api('/api/login',{method:'POST',body:JSON.stringify({username:$('lu').value,password:$('lp').value})});await boot()}catch(e){$('le').textContent=e.message}}
-async function boot(){var m=await api('/api/me');if(!m.user)return;ME=m.user;D=await api('/api/data');$('login').style.display='none';$('app').style.display='block';$('who').textContent=ME.username+' · '+roleName(ME.role);if(ME.role==='viewer')$('addbtn').style.display='none';if(ME.role!=='admin'){if(ME.role!=='supervisor')document.querySelector('[data-v=settings]').style.display='none';document.querySelector('[data-v=users]').style.display='none';$('restoreBtn').style.display='none'}renderAll();setupExtraPermissions()}
+async function boot(){var m=await api('/api/me');if(!m.user)return;ME=m.user;D=await api('/api/data');$('login').style.display='none';$('app').style.display='block';$('who').textContent=(ME.display_name||ME.username)+' · '+roleName(ME.role);if(ME.role==='viewer')$('addbtn').style.display='none';if(ME.role!=='admin'){if(ME.role!=='supervisor')document.querySelector('[data-v=settings]').style.display='none';document.querySelector('[data-v=users]').style.display='none';$('restoreBtn').style.display='none'}renderAll();setupExtraPermissions()}
 function logout(){sessionStorage.removeItem(TOKEN_KEY);location.reload()}
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&getComputedStyle($('login')).display!=='none'&&(document.activeElement.tagName==='INPUT')){e.preventDefault();doLogin()}});
 document.querySelectorAll('.nav button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.nav button').forEach(function(x){x.classList.remove('active')});b.classList.add('active');document.querySelectorAll('.view').forEach(function(x){x.classList.remove('active')});$(b.dataset.v).classList.add('active');$('title').textContent=b.textContent}});
@@ -3619,8 +3619,7 @@ function moveSetting(k,i,dir){
 }
 async function saveSettings(){if(!validateSystemBreaks())return;syncSettingInputs();D.settings.break_groups=hasBreakGroups()?['A','B']:['A'];if(!hasBreakGroups())D.settings.employee_break_groups={};else{var eg={};(D.settings.employees||[]).forEach(function(n){n=String(n||'').trim();if(n)eg[n]=(D.settings.employee_break_groups||{})[n]==='B'?'B':'A'});D.settings.employee_break_groups=eg}D.settings.employees=(D.settings.employees||[]).map(function(x){return String(x).trim()}).filter(Boolean);D.settings.systems=(D.settings.systems||[]).map(function(x){return String(x).trim()}).filter(Boolean);var types=(D.settings.types||[]).filter(function(x){return String(x).indexOf(SECTION_PREFIX)!==0}).map(function(x){return String(x).trim()}).filter(Boolean);if(isMontazHall()&&!types.some(isSplitDeviceType))types.push('Centrala dzielona');var sections=isMontazHall()?parseSectionsText($('sectionsText').value):storedSections();if(isMontazHall()&&!sections.length)sections=['S1','S2','S3','S4','S5','S6','S7','S8'];D.settings.types=types.concat(sections.map(function(x){return SECTION_PREFIX+x}));D.settings.holidays=[];D.settings.additional_employees=extraWorkers().slice();await api('/api/settings',{method:'POST',body:JSON.stringify(D.settings)});D=await api('/api/data');renderAll();alert('Zapisano')}
 function roleName(r){return r==='admin'?'Administrator':r==='supervisor'?'Przełożony':'Tylko podgląd'}
-function acKey(u){return 'cg-v13:alias:'+HALL+':'+(u.id??u.username)+':'+u.username}
-function acAlias(u){try{return localStorage.getItem(acKey(u))||''}catch{return ''}}
+function acAlias(u){return u?.display_name||''}
 function acMine(u){return ME.id!=null&&u.id!=null?String(u.id)===String(ME.id):u.username===ME.username}
 function renderUsers(){
  if(!ME)return;
@@ -3640,7 +3639,7 @@ function renderUsers(){
   if(!mine&&!u.is_main&&u.id!=null){
     const del=document.createElement('button');del.className='btn danger';del.textContent='Usuń';
     del.onclick=async()=>{
-      if(!confirm('Usunąć konto „'+u.username+'” również ze strony głównej?'))return;
+      if(!confirm('Usunąć konto „'+u.username+'”?'))return;
       del.disabled=true;
       try{await api('/api/user/'+u.id,{method:'DELETE'});D=await api('/api/data');renderUsers()}
       catch(e){alert(e.message)}finally{del.disabled=false}
@@ -3656,12 +3655,13 @@ function acOpen(u){
  const access=$('acAccess');
  form.reset();err.textContent='';
  $('acTitle').textContent=u?'Edytuj konto':'Dodaj konto';
- $('acLogin').textContent=u?'Login: '+u.username:'Nowe konto będzie dostępne również na stronie głównej.';
+ $('acLogin').textContent=u?'Login: '+u.username:'Podaj login i wybierz rolę konta.';
  $('acPassword').textContent=u?'Nowe hasło (opcjonalnie)':'Hasło';
  fields.alias.value=u?acAlias(u):'';
  fields.login.value=u?u.username:'';
- $('acPassHint').textContent=u?'Zostaw puste, aby zachować obecne hasło. Po zapisaniu i potwierdzeniu nowe hasło zastąpi stare także na stronie głównej.':'To hasło będzie służyć do logowania na obu stronach.';
+ $('acPassHint').textContent=u?'Zostaw puste, aby zachować obecne hasło. Po zapisaniu i potwierdzeniu nowe hasło zastąpi stare.':'Hasło do logowania na nowe konto.';
  fields.secret.required=!u;
+ fields.login.disabled=fields.role.disabled=!!u?.is_main;
  fields.role.value=u?u.role:'supervisor';
  access.open=!u;
  access.hidden=!!u&&u.id==null;
@@ -3672,22 +3672,22 @@ function acOpen(u){
    const alias=fields.alias.value.trim(),username=fields.login.value.trim(),role=fields.role.value;
    const shared=!u||(!access.hidden&&access.open&&(username!==u.username||role!==u.role||fields.secret.value));
    if(shared&&!username){err.textContent='Podaj login.';return}
-   if(shared&&!confirm(u?(fields.secret.value?'Zastąpić obecne hasło i zapisać zmiany konta także na stronie głównej?':'Zmienić login lub rolę również na stronie głównej?'):'Utworzyć konto również na stronie głównej?'))return;
+   if(shared&&!confirm(u?(fields.secret.value?'Zastąpić obecne hasło i zapisać zmiany konta?':'Zmienić login lub rolę?'):'Utworzyć konto?'))return;
    save.disabled=true;
    let committed=false;
    try{
      let account=u;
-     if(shared){
-       const body={username,role};
-       if(fields.secret.value)body.password=fields.secret.value;
+     if(shared||alias!==acAlias(u)){
+       const body=shared?{username,role}:{};
+       if(!u||alias!==acAlias(u))body.display_name=alias;
+       if(shared&&fields.secret.value)body.password=fields.secret.value;
        await api(u?'/api/user/'+u.id:'/api/user',{method:u?'PATCH':'POST',body:JSON.stringify(body)});
        committed=true;
        D=await api('/api/data');
        account=(D.users||[]).find(x=>u?String(x.id)===String(u.id):x.username.toLowerCase()===username.toLowerCase());
        if(!account)throw Error('Odśwież listę kont.');
-       if(u&&acMine(u))ME.username=account.username;
+       if(u&&acMine(u)){ME.username=account.username;ME.display_name=account.display_name;}
      }
-     if(alias)localStorage.setItem(acKey(account),alias);else localStorage.removeItem(acKey(account));
      dialog.close();renderUsers();
    }catch(e){
      if(committed){dialog.close();renderUsers();alert('Konto zapisano. Sprawdź nazwę po odświeżeniu listy.')}
