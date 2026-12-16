@@ -260,7 +260,7 @@ html body select:not([multiple],[size]){
 html body select:disabled{cursor:default}
 html body select.cg-month{min-width:166px}
 html body select:not(:disabled):is(:focus-visible,:open){
- border-color:#ff812b!important;outline:none!important;box-shadow:0 0 0 3px #ff781c29,0 2px 12px #fb711217!important
+ border-color:#ff812b!important;outline:none!important;box-shadow:var(--cg-glow)!important
 }
 @supports (appearance:base-select) and selector(select::picker(select)){
  select:not([multiple],[size]),select:not([multiple],[size])::picker(select){appearance:base-select}
@@ -275,7 +275,7 @@ html body select:not(:disabled):is(:focus-visible,:open){
  select::picker(select){
   border:1px solid var(--cg-edge);border-radius:12px;padding:5px;margin-block:5px;
   max-height:min(45dvh,350px);max-width:calc(100vw - 16px);min-width:min(165px,90vw);
-  background:var(--cg-list);color:var(--ink);box-shadow:0 10px 28px #0003;
+  background:var(--cg-list);color:var(--ink);border-color:#ff812b99;box-shadow:0 0 12px #ff781c35,0 10px 28px #0003;
   scrollbar-color:#8888 transparent;scrollbar-width:thin;overscroll-behavior:contain;
   opacity:1;transition:opacity .15s,translate .15s
  }
@@ -287,7 +287,7 @@ html body select:not(:disabled):is(:focus-visible,:open){
  }
  html body select option::checkmark{content:"✓";order:1;margin-left:auto;color:var(--cg-on);font-weight:bold}
  html body select option:checked{background:var(--cg-chosen);color:var(--cg-on);font-weight:700}
- html body select option:is(:hover,:focus-visible):not(:disabled){background:var(--cg-hov);outline:1px solid #ff821a88;outline-offset:-1px}
+ html body select option:is(:hover,:focus-visible):not(:disabled){background:var(--cg-hov);outline:1px solid #ff821aa8;outline-offset:-1px;box-shadow:inset 0 0 8px #ff781c1f,0 0 5px #ff781c33}
  html body select option:disabled{opacity:.55;cursor:default}
  html body select option[hidden]{display:none}
  @media(prefers-reduced-motion:reduce){select::picker(select),select::picker-icon{transition:none}}
@@ -329,7 +329,7 @@ html body select:not(:disabled):is(:focus-visible,:open){
 #cgPlanCalendar .cg-weekend:not([aria-pressed=true]),#cgPlanCalendar .cg-days span:nth-child(n+6){color:var(--cg-on)}
 
 /* Wspólna poświata przycisków, także w oknach i kalendarzach. */
-:where(button, a.tile, summary, [role=button], input[type=submit], input[type=button]){
+:where(select, button, a.tile, summary, [role=button], input[type=submit], input[type=button]){
  --cg-halo:255 120 25;
  --cg-ring:rgb(var(--cg-halo) / .86);
  --cg-glow:inset 0 0 0 1px var(--cg-ring),0 0 0 3px rgb(var(--cg-halo) / .14),0 2px 13px rgb(var(--cg-halo) / .26);
@@ -352,4 +352,11 @@ html body select:not(:disabled):is(:focus-visible,:open){
  :is(button,a.tile,summary,[role=button],input[type=submit],input[type=button]):focus-visible{
   outline:2px solid var(--cg-ring)!important;outline-offset:2px!important;
  }
+}
+
+@media(hover:hover){
+ html body select:not(:disabled,[aria-disabled=true]):hover{box-shadow:var(--cg-glow)!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ select option{transition:box-shadow .14s ease,background-color .14s ease}
 }
