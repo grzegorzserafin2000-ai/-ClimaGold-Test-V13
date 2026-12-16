@@ -139,8 +139,8 @@ html[data-theme=dark] .cg-pill.done{color:#59dbab}
 #app #entries .entryselect{max-width:210px!important}
 #app #entries table{min-width:1020px!important;width:100%!important;table-layout:auto!important}
 #app #entries table :is(td,th){width:auto!important;min-width:0!important;max-width:240px;padding:12px 10px!important;font-size:13px;overflow-wrap:anywhere;white-space:normal!important;text-align:left!important}
-#app #entries table .actioncol{position:static!important;white-space:nowrap!important;width:90px!important;background:inherit!important}
-#app #entries .actioncol button{display:inline-block!important;width:auto!important;margin:0 2px!important;padding:7px!important;font-size:12px!important}
+#app #entries table .actioncol{position:static!important;white-space:nowrap!important;width:184px!important;background:inherit!important}
+#app #entries .actioncol button{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;margin:0 2px!important;padding:0 10px!important;font-size:13px!important}
 #app #entries tr>td:nth-child(5){white-space:nowrap!important}
 @media(max-width:1100px){#dashboard .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#cgDate{display:none}#app #entries #entryTypeFilter{margin-left:0!important}}
 @media(max-width:700px){#app .top{padding:10px}#dashboard .dash-kpi-card{padding:10px;gap:8px}#dashboard .dash-kpi-icon{width:32px;height:32px}#dashboard .dash-kpi-label{font-size:10px}#dashboard .dash-kpis{gap:7px}#app #entries .entry-search-row{flex:1 1 100%!important}#dashboard .dash-entry-toggle{white-space:normal}#dashboard #todaySystemCard{gap:14px}}
@@ -148,8 +148,11 @@ html[data-theme=dark] .cg-pill.done{color:#59dbab}
 #app #entries .entry-filters{margin:0!important;padding:14px 0 0!important}
 #app #entries .entry-toolbar{gap:0!important}
 #app #entries .entry-actions{padding:0 0 14px!important}
-#app #entries .actioncol button{width:34px!important;height:34px!important;border-radius:8px!important;background:transparent!important;color:var(--muted)!important;border:0!important}
-#app #entries .actioncol button.danger{color:#de6464!important}
+#app #entries .actioncol button{height:38px!important;border-radius:8px!important;background:#8882!important;color:var(--ink)!important;border:0!important}
+#app #entries .actioncol button.danger{background:#e245451a!important;color:#ac2626!important}
+html[data-theme=dark] #app #entries .actioncol button.danger{color:#ff9797!important}
+#app #entries .actioncol button.danger:hover{background:#e2454533!important}
+#app #entries .actioncol button svg{width:17px;height:17px;margin:0}
 #app #entries .actioncol button:hover{background:#8883!important}
 .cg-ico{display:inline-block;width:17px;height:17px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #app .btn>.cg-ico:not(:only-child){margin-right:7px}

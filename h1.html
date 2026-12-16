@@ -1321,8 +1321,8 @@ body{background:#f3f5f7}
 .online .btn.secondary{background:#f5f7f8;color:#26313a}
 @media(max-width:800px){body{background-attachment:scroll}.side{background-size:100% 100%}.side .climagold-logo{width:min(100%,194px)}}
 </style>
-<link rel="stylesheet" href="./climagold-theme.css?v=1612graphite">
-<script src="./climagold-theme.js?v=1612graphite"></script>
+<link rel="stylesheet" href="./climagold-theme.css?v=1612actions">
+<script src="./climagold-theme.js?v=1612actions"></script>
 <link rel="stylesheet" href="./climagold-undo.css?v=20261105"><script defer src="./climagold-undo.js?v=20261105"></script>
 </head><body>
 <div id="login" class="login"><div class="box"><button type="button" class="btn secondary" onclick="location.href='./index.html'" style="width:100%;margin:0 0 14px">← Wróć do wyboru działu</button><div class="brand"><img class="climagold-logo" src="./climagold-logo.svg" alt="ClimaGold"></div><h2>Elektrycy H1</h2><div class="hint">Wspólna baza online</div><div class="field"><label>Login</label><input id="lu" value="brygadzista" autocomplete="username"></div><div class="field"><label>Hasło</label><input id="lp" type="password" autocomplete="current-password"></div><button class="btn" onclick="doLogin()">Zaloguj</button><div id="le" class="error"></div></div></div>
@@ -2397,7 +2397,7 @@ function renderDashboardTest(){
         '<div class="dash-cell"><b>'+esc(e.number||'Bez numeru')+'</b><small>'+esc(DASH_ENTRY_MODE==='doneToday'?'Koniec: '+e.end_date+' '+e.end_time:e.start_date)+'</small></div>'+
         '<div class="dash-cell">'+esc(entryDeviceLabel(e)||'—')+'</div>'+
         '<div class="dash-cell">'+esc((e.employees||[]).join(', ')||'—')+'</div>'+
-        '<div class="dash-cell">'+cgPill(e)+'</div><div>'+esc(e.start_time||'—')+'</div><div title="'+(e.end_date?'Czas pracy':'Czas od rozpoczęcia')+'"><b>'+esc(time||'—')+'</b></div>'+
+        '<div class="dash-cell">'+cgPill(e)+'</div><div>'+esc(e.start_time||'—')+'</div><div title="'+(e.end_date?'Czas pracy':'Od startu centrali, łącznie z przerwami i czasem poza zmianą')+'"><b>'+esc(time||'—')+'</b>'+(time&&time!=='—'?'<small>'+(e.end_date?'czas pracy':'od startu')+'</small>':'')+'</div>'+
         '<button class="dash-open" title="Otwórz" aria-label="Otwórz" onclick="openEntry('+e.id+')">›</button>'+
       '</div>'
     }).join(''):'<div class="dash-empty">'+(DASH_ENTRY_MODE==='ongoing'?'Brak central w toku.':DASH_ENTRY_MODE==='doneToday'?'Brak central zakończonych dzisiaj.':DASH_ENTRY_MODE==='today'?'Brak dzisiejszych wpisów.':'Brak wpisów.')+'</div>'
@@ -2511,7 +2511,7 @@ function renderEntries(){var changeUndoBtn=$('undoEntryChangeBtn');if(changeUndo
     var employeeOk=!employeeFilter||(e.employees||[]).indexOf(employeeFilter)>=0;
     return textOk&&monthOk&&statusOk&&typeOk&&employeeOk
   }).map(function(e){
-    var ac=ME.role==='viewer'?'':'<button class="btn secondary" aria-label="Edytuj" title="Edytuj" onclick="openEntry('+e.id+')">'+cgIcon('M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4')+'</button> '+(ME.role==='admin'||ME.role==='supervisor'?'<button class="btn danger" aria-label="Usuń" title="Usuń" onclick="delEntry('+e.id+')">'+cgIcon('M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7')+'</button>':'');
+    var ac=ME.role==='viewer'?'':'<button class="btn secondary" aria-label="Edytuj" title="Edytuj" onclick="openEntry('+e.id+')">'+cgIcon('M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4')+'Edytuj</button> '+(ME.role==='admin'||ME.role==='supervisor'?'<button class="btn danger" aria-label="Usuń" title="Usuń" onclick="delEntry('+e.id+')">'+cgIcon('M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7')+'Usuń</button>':'');
     return'<tr class="mark-'+(e.mark_color||'none')+'"><td><b>'+esc(e.number)+'</b></td><td>'+esc(entryDeviceLabel(e))+'</td><td>'+esc((e.employees||[]).join(', '))+'</td><td>'+cgPill(e)+'</td><td>'+esc(e.start_date)+(e.end_date&&e.end_date!==e.start_date?'<br>→ '+esc(e.end_date):'')+'<small>'+esc(e.start_time||'')+(e.end_time?' – '+esc(e.end_time):'')+'</small></td><td>'+esc(systemSummary(e))+'</td><td>'+esc(timeSummary(e))+'</td><td>'+esc(notesWithoutSection(e.notes))+'</td><td class="actioncol">'+ac+'</td></tr>'
   }).join('')
 }
