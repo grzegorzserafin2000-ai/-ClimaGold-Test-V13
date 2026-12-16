@@ -327,3 +327,29 @@ html body select:not(:disabled):is(:focus-visible,:open){
 #cgPlanCalendar .cg-days span{font-size:12px;text-align:center;padding:6px 0;color:var(--muted);font-weight:bold}
 #cgPlanCalendar .cg-days button{min-height:38px;font-size:14px}
 #cgPlanCalendar .cg-weekend:not([aria-pressed=true]),#cgPlanCalendar .cg-days span:nth-child(n+6){color:var(--cg-on)}
+
+/* Wspólna poświata przycisków, także w oknach i kalendarzach. */
+:where(button, a.tile, summary, [role=button], input[type=submit], input[type=button]){
+ --cg-halo:255 120 25;
+ --cg-ring:rgb(var(--cg-halo) / .86);
+ --cg-glow:inset 0 0 0 1px var(--cg-ring),0 0 0 3px rgb(var(--cg-halo) / .14),0 2px 13px rgb(var(--cg-halo) / .26);
+}
+:where(button.danger,button[aria-label^="Usuń"],button[title^="Usuń"]){--cg-halo:235 65 65}
+@media(prefers-reduced-motion:no-preference){
+ html body :is(button,a.tile,summary,[role=button],input[type=submit],input[type=button]){
+   transition:box-shadow .16s ease,background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease,filter .16s ease;
+ }
+}
+@layer cgFeedback{
+ @media(hover:hover){
+  :is(button,a.tile,summary,[role=button],input[type=submit],input[type=button]):not(:disabled,[aria-disabled=true]):hover{
+   box-shadow:var(--cg-glow)!important;
+  }
+ }
+ :is(button,a.tile,summary,[role=button],input[type=submit],input[type=button]):not(:disabled,[aria-disabled=true]):is(:focus-visible,:active){
+  box-shadow:var(--cg-glow)!important;
+ }
+ :is(button,a.tile,summary,[role=button],input[type=submit],input[type=button]):focus-visible{
+  outline:2px solid var(--cg-ring)!important;outline-offset:2px!important;
+ }
+}
