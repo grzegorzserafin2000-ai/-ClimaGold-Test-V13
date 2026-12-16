@@ -136,6 +136,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  screen.classList.add('cg-welcome');
  const art=document.createElement('div');
  art.setAttribute('aria-hidden','true');art.className='cg-diamonds';
- for(let i=0;i<4;i++)art.append(document.createElement('i'));
+
  screen.prepend(art);
 });

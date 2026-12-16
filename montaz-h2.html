@@ -1321,8 +1321,8 @@ body{background:#f3f5f7}
 .online .btn.secondary{background:#f5f7f8;color:#26313a}
 @media(max-width:800px){body{background-attachment:scroll}.side{background-size:100% 100%}.side .climagold-logo{width:min(100%,194px)}}
 </style>
-<link rel="stylesheet" href="./climagold-theme.css?v=1612glow">
-<script src="./climagold-theme.js?v=1612glow"></script>
+<link rel="stylesheet" href="./climagold-theme.css?v=1612edge">
+<script src="./climagold-theme.js?v=1612edge"></script>
 <link rel="stylesheet" href="./climagold-undo.css?v=20261105"><script defer src="./climagold-undo.js?v=20261105"></script>
 </head><body>
 <div id="login" class="login"><div class="box"><button type="button" class="btn secondary" onclick="location.href='./index.html'" style="width:100%;margin:0 0 14px">← Wróć do wyboru działu</button><div class="brand"><img class="climagold-logo" src="./climagold-logo.svg" alt="ClimaGold"></div><h2>Montaż H2</h2><div class="hint">Wspólna baza online</div><div class="field"><label>Login</label><input id="lu" value="brygadzista" autocomplete="username"></div><div class="field"><label>Hasło</label><input id="lp" type="password" autocomplete="current-password"></div><button class="btn" onclick="doLogin()">Zaloguj</button><div id="le" class="error"></div></div></div>
@@ -2320,7 +2320,7 @@ function toggleDailyExceptions(){
 }
 function dailyExceptionRow(name,system){
   var container=$('dailyExceptionsRows');if(!container)return;
-  var workers=allWorkers(),systems=D.settings.systems||[];
+  var workers=(D.settings.employees||[]),systems=D.settings.systems||[];
   var isCustom=!!(system&&system!=='Wolne / brak pracy'&&systems.indexOf(system)<0&&validExceptionHours(system));
   var choice=isCustom?'__custom__':(system||'');
   var base=system||configuredSystemForDate(localDate(new Date()))||systems[0]||'';
@@ -2352,7 +2352,7 @@ function removeDailyExceptionRow(btn){
 function renderDailyExceptions(){
   var container=$('dailyExceptionsRows'),counter=$('dailyExceptionsCount');
   if(!container||!D)return;
-  var byDate=employeeDailyOverrides()[dailyExceptionsDate()]||{},workers=allWorkers();
+  var byDate=employeeDailyOverrides()[dailyExceptionsDate()]||{},workers=(D.settings.employees||[]);
   var rows=Object.keys(byDate).filter(function(n){return workers.indexOf(n)>=0&&(byDate[n]==='Wolne / brak pracy'||validExceptionHours(byDate[n]))});
   if(counter)counter.textContent=rows.length?'('+rows.length+')':'';
   container.innerHTML='';
@@ -2366,7 +2366,12 @@ function renderDailyExceptions(){
 }
 async function saveDailyExceptions(){
   if(!ME||ME.role==='viewer')return;
-  var map={},ok=true;
+  var map=Object.create(null),ok=true;
+  // Saving replaces the whole day. Keep the hidden workers' schedule.
+  var existing=employeeDailyOverrides()[dailyExceptionsDate()]||{};
+  extraWorkers().forEach(function(n){
+    if(!(D.settings.employees||[]).includes(n)&&Object.prototype.hasOwnProperty.call(existing,n))map[n]=existing[n];
+  });
   document.querySelectorAll('#dailyExceptionsRows .daily-exception-row').forEach(function(row){
     var name=row.querySelector('.daily-exception-emp').value,system=row.querySelector('.daily-exception-system').value;
     if(system==='__custom__')system=row.querySelector('.daily-exception-from').value+'-'+row.querySelector('.daily-exception-to').value;
