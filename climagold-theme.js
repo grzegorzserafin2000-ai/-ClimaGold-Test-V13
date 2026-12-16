@@ -139,3 +139,30 @@ document.addEventListener('DOMContentLoaded',()=>{
 
  screen.prepend(art);
 });
+
+function cgMonths(entries){
+  const current=new Date().getFullYear(), years=new Set([current,current-1]);
+  const names='styczeń luty marzec kwiecień maj czerwiec lipiec sierpień wrzesień październik listopad grudzień'.split(' ');
+  for(const entry of entries||[]){
+    for(const date of [entry.start_date,entry.end_date]){
+      if(/^\d{4}-/.test(date)) years.add(Number(date.slice(0,4)));
+    }
+  }
+  for(const id of ['entryMonth','month']){
+    const field=document.getElementById(id);
+    if(!field) continue;
+    const value=field.value;
+    if(value) years.add(Number(value.slice(0,4)));
+    const sorted=Array.from(years).sort((a,b)=>b-a);
+    if(field.dataset.years===sorted.join()) continue;
+    field.dataset.years=sorted.join();
+    field.replaceChildren(new Option('Cały okres',''));
+    for(const year of sorted){
+      const group=document.createElement('optgroup');
+      group.label=String(year);
+      for(let i=11;i>=0;i--) group.append(new Option(names[i]+' '+year,year+'-'+String(i+1).padStart(2,'0')));
+      field.append(group);
+    }
+    field.value=value;
+  }
+}
