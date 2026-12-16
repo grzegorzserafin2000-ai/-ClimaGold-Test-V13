@@ -190,67 +190,120 @@ function cgCalendarLabel(){
  trigger.querySelector('span').textContent=label;
  trigger.setAttribute('aria-label','Miesiąc: '+label);
 }
+
 document.addEventListener('DOMContentLoaded',()=>{
- const trigger=document.getElementById('entryMonth');
+  cgMakeCalendar('entryMonth',false);
+  cgMakeCalendar('workPlanDate',true);
+});
+function cgMakeCalendar(id,daily){
+ const trigger=document.getElementById(id);
  if(!trigger)return;
  const panel=document.createElement('div');
- panel.id='cgCalendar';
+ panel.id=trigger.getAttribute('popovertarget');
+ panel.className='cg-calendar';
  panel.setAttribute('popover','auto');
  panel.setAttribute('role','dialog');
- panel.setAttribute('aria-label','Wybierz miesiąc ewidencji');
- panel.innerHTML='<header><button aria-label="Poprzedni rok">‹</button><strong aria-live="polite"></strong><button aria-label="Następny rok">›</button></header><div class="cg-dates"></div><footer><button>Cały okres</button><button>Ten miesiąc</button></footer>';
+ panel.setAttribute('aria-label',daily?'Wybierz dzień grafiku':'Wybierz miesiąc ewidencji');
+ const unit=daily?'miesiąc':'rok';
+ panel.innerHTML='<header><button aria-label="Poprzedni '+unit+'">‹</button>'+
+   (daily?'<select aria-label="Miesiąc grafiku"></select>':'')+
+   '<input type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Rok" title="Wpisz czterocyfrowy rok"><button aria-label="Następny '+unit+'">›</button></header>'+
+   '<div class="cg-dates"></div><footer>'+(daily?'':'<button>Cały okres</button>')+'<button>'+(daily?'Dzisiaj':'Ten miesiąc')+'</button></footer>';
  document.body.append(panel);
- const [prev,next,all,today]=panel.querySelectorAll('button');
+ const [prev,next]=panel.querySelectorAll('header button');
+ const yearBox=panel.querySelector('input'),monthBox=panel.querySelector('select');
  const grid=panel.querySelector('.cg-dates');
- let year;
- const key=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+ const names=Array.from({length:12},(_,m)=>new Date(2026,m,1).toLocaleDateString('pl-PL',{month:'long'}));
+ if(daily){
+   grid.classList.add('cg-days');
+   names.forEach((name,m)=>monthBox.add(new Option(name,m)));
+   monthBox.onchange=()=>{month=Number(monthBox.value);draw()};
+ }else panel.querySelector('footer button').onclick=()=>choose('');
+ let year,month;
+ const pad=n=>String(n).padStart(2,'0');
+ const key=(y,m,d)=>y+'-'+pad(m+1)+(daily?'-'+pad(d):'');
+ const todayKey=()=>{const d=new Date();return key(d.getFullYear(),d.getMonth(),d.getDate())};
+ panel.querySelector('footer button:last-child').onclick=()=>choose(todayKey());
  function choose(value){
-   trigger.value=value;
    panel.hidePopover();
-   entryMonthChanged();
+   if(value!==trigger.value||!daily){
+     trigger.value=value;
+     if(daily)workPlanDateChanged();else entryMonthChanged();
+   }
    trigger.focus({preventScroll:true});
  }
  function draw(){
-   const now=new Date();
-   panel.querySelector('strong').textContent=year;
-   prev.disabled=year<=1000;
-   next.disabled=year>=9999;
-   all.setAttribute('aria-pressed',String(!trigger.value));
+   yearBox.value=year;
+   yearBox.removeAttribute('aria-invalid');
+   prev.disabled=year<=1000&&(!daily||month===0);
+   next.disabled=year>=9999&&(!daily||month===11);
    grid.replaceChildren();
-   for(let i=0;i<12;i++){
-     const button=document.createElement('button'),value=key(year,i);
-     button.textContent=new Date(year,i,1).toLocaleDateString('pl-PL',{month:'long'});
+   const today=todayKey();
+   if(daily){
+     monthBox.value=month;
+     for(const name of ['Pn','Wt','Śr','Cz','Pt','So','Nd']){
+       const el=document.createElement('span');el.textContent=name;grid.append(el);
+     }
+   }else panel.querySelector('footer button').setAttribute('aria-pressed',String(!trigger.value));
+   const count=daily?new Date(year,month+1,0).getDate():12;
+   for(let i=0;i<count;i++){
+     const button=document.createElement('button'),value=key(year,daily?month:i,i+1);
+     button.textContent=daily?i+1:names[i];
+     if(daily){
+       if(!i)button.style.gridColumnStart=(new Date(year,month,1).getDay()+6)%7+1;
+       const date=new Date(year,month,i+1);
+       button.setAttribute('aria-label',date.toLocaleDateString('pl-PL',{dateStyle:'full'}));
+       if([0,6].includes(date.getDay()))button.className='cg-weekend';
+     }
      button.setAttribute('aria-pressed',String(value===trigger.value));
-     if(value===key(now.getFullYear(),now.getMonth()))button.setAttribute('aria-current','date');
+     if(value===today)button.setAttribute('aria-current','date');
      button.onclick=()=>choose(value);
      grid.append(button);
    }
+   place();
  }
  function place(){
    if(!panel.matches(':popover-open'))return;
    const box=trigger.getBoundingClientRect(),h=panel.offsetHeight;
-   const y=box.bottom+7+h>innerHeight-8?box.top-h-7:box.bottom+7;
+   const y=box.bottom+7+h>innerHeight-8&&box.top>h+8?box.top-h-7:box.bottom+7;
    panel.style.left=Math.max(8,Math.min(box.left,innerWidth-panel.offsetWidth-8))+'px';
    panel.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';
  }
  panel.addEventListener('beforetoggle',e=>{
    if(e.newState!=='open')return;
-   year=Number(trigger.value.slice(0,4))||new Date().getFullYear();
+   const parts=(trigger.value||todayKey()).split('-');
+   year=+parts[0];month=+parts[1]-1;
    draw();
    queueMicrotask(place);
  });
  panel.addEventListener('toggle',place);
  window.addEventListener('resize',place);
  window.addEventListener('scroll',place,true);
- prev.onclick=()=>{year--;draw()};
- next.onclick=()=>{year++;draw()};
- all.onclick=()=>choose('');
- today.onclick=()=>{const d=new Date();choose(key(d.getFullYear(),d.getMonth()))};
+ function move(dir){
+   const date=new Date(year+(daily?0:dir),daily?month+dir:0,1);
+   year=date.getFullYear();month=date.getMonth();draw();
+ }
+ prev.onclick=()=>move(-1);
+ next.onclick=()=>move(1);
+ yearBox.onfocus=()=>yearBox.select();
+ yearBox.oninput=()=>{
+   if(!/^[1-9][0-9]{3}$/.test(yearBox.value)){yearBox.setAttribute('aria-invalid','true');return}
+   year=Number(yearBox.value);draw();
+ };
+ yearBox.onblur=()=>{yearBox.value=year;yearBox.removeAttribute('aria-invalid')};
+ yearBox.onkeydown=e=>{
+   if(e.key==='Enter'){
+     e.preventDefault();
+     if(yearBox.hasAttribute('aria-invalid'))yearBox.select();
+     else (grid.querySelector('[aria-pressed=true]')||grid.querySelector('button')).focus();
+   }
+ };
  grid.onkeydown=e=>{
-   const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[e.key];
+   const cols=daily?7:3;
+   const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[e.key];
    if(!delta)return;
    e.preventDefault();
-   const idx=Array.from(grid.children).indexOf(e.target)+delta;
-   grid.children[idx]?.focus();
+   const buttons=Array.from(grid.querySelectorAll('button'));
+   buttons[buttons.indexOf(e.target)+delta]?.focus();
  };
-});
+}

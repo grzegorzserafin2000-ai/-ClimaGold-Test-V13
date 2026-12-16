@@ -1321,8 +1321,8 @@ body{background:#f3f5f7}
 .online .btn.secondary{background:#f5f7f8;color:#26313a}
 @media(max-width:800px){body{background-attachment:scroll}.side{background-size:100% 100%}.side .climagold-logo{width:min(100%,194px)}}
 </style>
-<link rel="stylesheet" href="./climagold-theme.css?v=1612cal">
-<script src="./climagold-theme.js?v=1612cal"></script>
+<link rel="stylesheet" href="./climagold-theme.css?v=1612day">
+<script src="./climagold-theme.js?v=1612day"></script>
 <link rel="stylesheet" href="./climagold-undo.css?v=20261105"><script defer src="./climagold-undo.js?v=20261105"></script>
 </head><body>
 <div id="login" class="login"><div class="box"><button type="button" class="btn secondary" onclick="location.href='./index.html'" style="width:100%;margin:0 0 14px">← Wróć do wyboru działu</button><div class="brand"><img class="climagold-logo" src="./climagold-logo.svg" alt="ClimaGold"></div><h2>Automatycy</h2><div class="hint">Wspólna baza online</div><div class="field"><label>Login</label><input id="lu" value="brygadzista" autocomplete="username"></div><div class="field"><label>Hasło</label><input id="lp" type="password" autocomplete="current-password"></div><button class="btn" onclick="doLogin()">Zaloguj</button><div id="le" class="error"></div></div></div>
@@ -1417,7 +1417,7 @@ body{background:#f3f5f7}
 
 <section id="workplan" class="view">
  <div class="today-system-card"><div><h2>Grafik pracy</h2><div class="muted">Ustaw system dla stałych pracowników. Dodatkowi mają domyślnie Nie pracuje — ustaw im godziny tylko wtedy, gdy przyjdą pomagać. Indywidualne wyjątki pozostają przy zmianie systemu działu.</div></div></div>
- <div class="toolbar plan-toolbar"><label>Data <input id="workPlanDate" type="date" onchange="workPlanDateChanged()"></label><label>System dla stałych pracowników <select id="workPlanSystem" onchange="workPlanBaseChanged()"></select></label><button id="saveWorkPlan" class="btn" onclick="saveWorkPlan()">Zapisz grafik dnia</button></div>
+ <div class="toolbar plan-toolbar"><label>Data <button type="button" id="workPlanDate" value="" popovertarget="cgPlanCalendar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18M8 16h2m4 0h2"/></svg><span>Wybierz dzień</span></button></label><label>System dla stałych pracowników <select id="workPlanSystem" onchange="workPlanBaseChanged()"></select></label><button id="saveWorkPlan" class="btn" onclick="saveWorkPlan()">Zapisz grafik dnia</button></div>
  <p id="workPlanStatus" class="muted" role="status"></p>
  <div class="tablewrap"><table><thead><tr><th>Pracownik</th><th>System pracy</th></tr></thead><tbody id="workPlanRows" oninput="workPlanChanged()"></tbody></table></div>
 </section>
@@ -2235,7 +2235,7 @@ function renderWorkPlan(force){
  if(!$('workPlanRows')||!D||workPlanDirty&&!force)return;
  var dateInput=$('workPlanDate'),today=localDate(new Date());
  if(dateInput&&dateInput.dataset.autoToday==='1'&&dateInput.value!==today&&!workPlanDirty){dateInput.value=today;force=true}
- var date=workPlanDate();$('workPlanDate').dataset.previous=date;var base=configuredSystemForDate(date),over=employeeDailyOverrides()[date]||{},readonly=!ME||ME.role==='viewer',extras=extraWorkers();
+ var date=workPlanDate();$('workPlanDate').dataset.previous=date;$('workPlanDate').querySelector('span').textContent=date.split('-').reverse().join('.');var base=configuredSystemForDate(date),over=employeeDailyOverrides()[date]||{},readonly=!ME||ME.role==='viewer',extras=extraWorkers();
  $('workPlanSystem').innerHTML='<option value="">Wybierz system dla stałych pracowników</option>'+['Wolne / brak pracy'].concat((D.settings.systems||[]).filter(function(s){return s!=='Wolne / brak pracy'})).map(function(s){return '<option value="'+esc(s)+'"'+(s===base?' selected':'')+'>'+(s==='Wolne / brak pracy'?'Wolne — wszyscy':esc(s))+'</option>'}).join('');
  function row(name,extra){var value=over[name]||(extra?'Wolne / brak pracy':''),custom=value&&value!=='Wolne / brak pracy'&&(D.settings.systems||[]).indexOf(value)<0,parts=exceptionTimeParts(custom?value:base),options=workPlanOptions(custom?'__custom__':value,base);if(extra)options=options.slice(options.indexOf('</option>')+9).replace('Wolne / nieobecny','Nie pracuje');return '<tr data-employee="'+esc(name)+'" data-extra="'+(extra?'1':'0')+'"><td><b>'+esc(name)+'</b></td><td><select class="plan-choice" aria-label="System pracy: '+esc(name)+'" onchange="workPlanChanged(this)">'+options+'</select><div class="plan-custom"'+(custom?'':' hidden')+'><label>Od <input type="time" class="plan-from" value="'+esc(parts[0])+'"></label><label>Do <input type="time" class="plan-to" value="'+esc(parts[1])+'"></label></div></td></tr>'}
  var workers=allWorkers().filter(function(name){return extras.indexOf(name)<0});
