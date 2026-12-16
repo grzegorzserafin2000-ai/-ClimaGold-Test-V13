@@ -164,7 +164,7 @@ function cgMonths(entries){
       if(/^\d{4}-/.test(date)) years.add(Number(date.slice(0,4)));
     }
   }
-  for(const id of ['entryMonth','month']){
+  for(const id of ['month']){
     const field=document.getElementById(id);
     if(!field) continue;
     const value=field.value;
@@ -182,3 +182,75 @@ function cgMonths(entries){
     field.value=value;
   }
 }
+
+function cgCalendarLabel(){
+ const trigger=document.getElementById('entryMonth');
+ const [year,month]=trigger.value.split('-');
+ const label=year?new Date(+year,month-1,1).toLocaleDateString('pl-PL',{month:'long',year:'numeric'}):'Cały okres';
+ trigger.querySelector('span').textContent=label;
+ trigger.setAttribute('aria-label','Miesiąc: '+label);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ const trigger=document.getElementById('entryMonth');
+ if(!trigger)return;
+ const panel=document.createElement('div');
+ panel.id='cgCalendar';
+ panel.setAttribute('popover','auto');
+ panel.setAttribute('role','dialog');
+ panel.setAttribute('aria-label','Wybierz miesiąc ewidencji');
+ panel.innerHTML='<header><button aria-label="Poprzedni rok">‹</button><strong aria-live="polite"></strong><button aria-label="Następny rok">›</button></header><div class="cg-dates"></div><footer><button>Cały okres</button><button>Ten miesiąc</button></footer>';
+ document.body.append(panel);
+ const [prev,next,all,today]=panel.querySelectorAll('button');
+ const grid=panel.querySelector('.cg-dates');
+ let year;
+ const key=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+ function choose(value){
+   trigger.value=value;
+   panel.hidePopover();
+   entryMonthChanged();
+   trigger.focus({preventScroll:true});
+ }
+ function draw(){
+   const now=new Date();
+   panel.querySelector('strong').textContent=year;
+   prev.disabled=year<=1000;
+   next.disabled=year>=9999;
+   all.setAttribute('aria-pressed',String(!trigger.value));
+   grid.replaceChildren();
+   for(let i=0;i<12;i++){
+     const button=document.createElement('button'),value=key(year,i);
+     button.textContent=new Date(year,i,1).toLocaleDateString('pl-PL',{month:'long'});
+     button.setAttribute('aria-pressed',String(value===trigger.value));
+     if(value===key(now.getFullYear(),now.getMonth()))button.setAttribute('aria-current','date');
+     button.onclick=()=>choose(value);
+     grid.append(button);
+   }
+ }
+ function place(){
+   if(!panel.matches(':popover-open'))return;
+   const box=trigger.getBoundingClientRect(),h=panel.offsetHeight;
+   const y=box.bottom+7+h>innerHeight-8?box.top-h-7:box.bottom+7;
+   panel.style.left=Math.max(8,Math.min(box.left,innerWidth-panel.offsetWidth-8))+'px';
+   panel.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';
+ }
+ panel.addEventListener('beforetoggle',e=>{
+   if(e.newState!=='open')return;
+   year=Number(trigger.value.slice(0,4))||new Date().getFullYear();
+   draw();
+   queueMicrotask(place);
+ });
+ panel.addEventListener('toggle',place);
+ window.addEventListener('resize',place);
+ window.addEventListener('scroll',place,true);
+ prev.onclick=()=>{year--;draw()};
+ next.onclick=()=>{year++;draw()};
+ all.onclick=()=>choose('');
+ today.onclick=()=>{const d=new Date();choose(key(d.getFullYear(),d.getMonth()))};
+ grid.onkeydown=e=>{
+   const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[e.key];
+   if(!delta)return;
+   e.preventDefault();
+   const idx=Array.from(grid.children).indexOf(e.target)+delta;
+   grid.children[idx]?.focus();
+ };
+});
