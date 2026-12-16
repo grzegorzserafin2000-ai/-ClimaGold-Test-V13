@@ -73,15 +73,22 @@ function cgShift(){
  if(!s||duration<=0){clock.textContent='Wybierz system pracy, aby zobaczyć przebieg zmiany.';return}
  const minutes=now.getHours()*60+now.getMinutes(),spent=Math.max(0,Math.min(minutes-start,duration));
  const percent=100*spent/duration;
- const txt=minutes<start?'Przed zmianą':minutes>=end?'Po zmianie':Math.floor(spent/60)+' godz. '+spent%60+' min z '+fmt(duration)+' godz.';
  const label=n=>fmt(n).padStart(5,'0');
+ const length=n=>[n>=60?Math.floor(n/60)+' godz.':'',n%60||!n?n%60+' min':''].filter(Boolean).join(' ');
  const ranges=D.settings.system_breaks?.[s]?.A||[];
- const breaks=(Array.isArray(ranges)?ranges:parseBreakText(String(ranges))).map(range=>{
-   const [a,b]=parseSys(range);
-   return a>=start&&b<=end&&b>a?'<i title="Przerwa '+label(a)+' – '+label(b)+'" style="left:'+100*(a-start)/duration+'%;width:'+100*(b-a)/duration+'%"></i>':''
+ const periods=(Array.isArray(ranges)?ranges:parseBreakText(String(ranges)))
+   .map(range=>parseSys(range)).filter(([a,b])=>a>=start&&b<=end&&b>a).sort((a,b)=>a[0]-b[0]);
+ const current=periods.find(([a,b])=>a<=minutes&&minutes<b);
+ const txt=minutes<start?'Przed zmianą':minutes>=end?'Po zmianie':current?'Przerwa do '+label(current[1]):length(spent)+' z '+length(duration);
+ const marks=periods.map(([a,b])=>'<i title="Przerwa '+label(a)+' – '+label(b)+'" style="left:'+100*(a-start)/duration+'%;width:'+100*(b-a)/duration+'%"></i>').join('');
+ const cup=cgIcon('M3 9h14v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM17 10h2a3 3 0 1 1 0 6h-2M6 3v2m4-2v2m4-2v2M3 22h15');
+ const descriptions=periods.map(([a,b],i)=>{
+   const active=a<=minutes&&minutes<b;
+   return '<span class="cg-break'+(active?' live':'')+'">'+cup+'<span>Przerwa '+(i+1)+'</span><strong>'+label(a)+'–'+label(b)+'</strong><span>'+(b-a)+' min</span></span>';
  }).join('');
  const ticks=Array.from({length:6},(_,i)=>'<span>'+label(Math.round(start+duration*i/5))+'</span>').join('');
- clock.innerHTML='<div><b>Przebieg zmiany</b><span>'+txt+'</span></div><div class="cg-track" style="--pct:'+percent+'%">'+breaks+'<u></u></div><div>'+ticks+'</div>';
+ clock.innerHTML='<div class="cg-caption"><b>Przebieg zmiany</b><span>'+txt+'</span></div><div class="cg-track" style="--pct:'+percent+'%">'+marks+'<u></u></div><div class="cg-hours">'+ticks+'</div>'+(descriptions?'<div class="cg-breaks">'+descriptions+'</div>':'');
+
 }
 document.addEventListener('DOMContentLoaded',()=>{
  const q=s=>document.querySelector(s);
@@ -99,7 +106,16 @@ document.addEventListener('DOMContentLoaded',()=>{
  q('#search').placeholder='Szukaj numeru, pracownika lub typu';
  cgShift();
  new MutationObserver(cgShift).observe(q('#todaySystemSelect'),{childList:true});
- setInterval(()=>{if(!document.hidden)cgShift()},30000);
+ setInterval(()=>{if(!document.hidden)cgShift()},15000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)cgShift()});
+ const state=q('#onlineState'),time=q('#onlineTime');
+ state.after(time);
+ for(const child of [...state.parentNode.childNodes])if(child.nodeType===3)child.remove();
+ const sync=()=>state.classList.toggle('cg-off',state.textContent.trim()!=='ONLINE');
+ sync();new MutationObserver(sync).observe(state,{childList:true,characterData:true,subtree:true});
+ const symbols=['M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5','M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l3 2','M10 4H4v16h6M9 12h12m-5-5 5 5-5 5'];
+ document.querySelectorAll('.side .statusbuttons button').forEach((el,i)=>el.insertAdjacentHTML('afterbegin',cgIcon(symbols[i])));
+
 });
 function cgIcon(path){return '<svg class="cg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'}
 document.addEventListener('DOMContentLoaded',()=>{
@@ -112,4 +128,14 @@ document.addEventListener('DOMContentLoaded',()=>{
  for(const [sel,path] of Object.entries({'.hall':'M14 2 4 14h7l-1 8 10-12h-7z','#refreshBtn':'M21 4v6h-6M3 20v-6h6M21 10A9 9 0 0 0 4 8M3 14a9 9 0 0 0 17 2','#dailyExceptionsToggle':'M3 6h6m4 0h8M3 17h10m4 0h4M9 3v6m8 5v6','#exportEntriesXlsBtn':'M4 3h16v18H4zM4 9h16M4 15h16M10 9v12'})){
    if(q(sel))q(sel).insertAdjacentHTML('afterbegin',cgIcon(path));
  }
+});
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const screen=document.querySelector('.login')||document.querySelector('main.box')?.parentElement;
+ if(!screen)return;
+ screen.classList.add('cg-welcome');
+ const art=document.createElement('div');
+ art.setAttribute('aria-hidden','true');art.className='cg-diamonds';
+ for(let i=0;i<4;i++)art.append(document.createElement('i'));
+ screen.prepend(art);
 });
